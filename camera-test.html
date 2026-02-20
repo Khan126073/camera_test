@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>دوربین با سوییچ جلو/پشت</title>
+  <style>
+    video {
+      width: 320px;
+      height: 240px;
+      background: #000;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>نمایش دوربین</h2>
+  <video id="video" autoplay playsinline></video>
+  <br>
+  <button id="toggleBtn">تغییر دوربین</button>
+
+  <p id="msg" style="color:red;"></p>
+
+  <script>
+    let video = document.getElementById('video');
+    let msg = document.getElementById('msg');
+    let currentFacingMode = "environment";
+    let stream = null;
+
+    async function startCamera() {
+      msg.textContent = "";
+
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: currentFacingMode },
+          audio: false
+        });
+
+        video.srcObject = stream;
+
+      } catch (err) {
+        console.error(err);
+
+        if (location.protocol !== "https:" && location.hostname !== "localhost") {
+          msg.textContent = "⚠️ باید صفحه را روی HTTPS یا localhost باز کنید.";
+        } else {
+          msg.textContent = "⚠️ اجازه دسترسی به دوربین داده نشده یا دوربین در دسترس نیست.";
+        }
+      }
+    }
+
+    document.getElementById('toggleBtn').onclick = () => {
+      currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+      startCamera();
+    };
+
+    startCamera();
+  </script>
+
+</body>
+</html>
